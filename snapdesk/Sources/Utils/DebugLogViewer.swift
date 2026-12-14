@@ -26,10 +26,10 @@ class DebugLogViewer {
     }
     
     private init() {
-        print("🔧 DebugLogViewer initializing...")
+        logWithoutViewer("🔧 DebugLogViewer initializing...", level: .verbose)
         setupLogViewer()
         updateVisibility()
-        print("🔧 DebugLogViewer setup complete")
+        logWithoutViewer("🔧 DebugLogViewer setup complete", level: .verbose)
         
         // Listen for settings changes
         NotificationCenter.default.addObserver(
@@ -42,10 +42,10 @@ class DebugLogViewer {
     
     private func setupLogViewer() {
         guard let firstScreen = NSScreen.screens.first else { 
-            print("🔧 DebugLogViewer: No screens found!")
+            logWithoutViewer("⚠️ DebugLogViewer: No screens found!", level: .warning)
             return 
         }
-        print("🔧 DebugLogViewer: Setting up on screen: \(firstScreen.frame)")
+        logWithoutViewer("🔧 DebugLogViewer: Setting up on screen: \(firstScreen.frame)", level: .verbose)
         
         // Calculate position (bottom right corner with some padding)
         let windowWidth: CGFloat = 400
@@ -117,7 +117,7 @@ class DebugLogViewer {
         
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { 
-                print("🔧 DebugLogViewer.addLogEntry: self is nil!")
+                logWithoutViewer("⚠️ DebugLogViewer.addLogEntry: self is nil!", level: .warning)
                 return 
             }
             
@@ -155,20 +155,20 @@ class DebugLogViewer {
     
     private func updateVisibility() {
         let shouldShow = UserDefaults.standard.object(forKey: "showLogsView") as? Bool ?? false
-        print("🔧 DebugLogViewer updateVisibility: shouldShow = \(shouldShow)")
+        logWithoutViewer("🔧 DebugLogViewer updateVisibility: shouldShow = \(shouldShow)", level: .verbose)
         
         DispatchQueue.main.async { [weak self] in
             guard let window = self?.logWindow else { 
-                print("🔧 DebugLogViewer: logWindow is nil!")
+                logWithoutViewer("⚠️ DebugLogViewer: logWindow is nil!", level: .warning)
                 return 
             }
             
-            print("🔧 DebugLogViewer: window exists, applying visibility")
+            logWithoutViewer("🔧 DebugLogViewer: window exists, applying visibility", level: .verbose)
             if shouldShow {
-                print("🔧 DebugLogViewer: Showing window")
+                logWithoutViewer("🔧 DebugLogViewer: Showing window", level: .verbose)
                 window.makeKeyAndOrderFront(nil)
             } else {
-                print("🔧 DebugLogViewer: Hiding window")
+                logWithoutViewer("🔧 DebugLogViewer: Hiding window", level: .verbose)
                 window.orderOut(nil)
             }
         }

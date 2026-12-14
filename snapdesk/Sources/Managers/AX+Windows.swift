@@ -99,7 +99,7 @@ func frontmostWindow() -> AXUIElement? {
 func move(window: AXUIElement, to targetFrame: CGRect) -> Bool {
     // Check if window position validation is needed to prevent unnecessary moves
     if shouldPreserveWindowPosition(window, targetFrame: targetFrame) {
-        log("🔒 Preserving window position - target frame is similar to current frame")
+        log("🔒 Preserving window position - target frame is similar to current frame", level: .verbose)
         return true
     }
 
@@ -157,7 +157,7 @@ private func shouldPreserveWindowPosition(_ window: AXUIElement, targetFrame: CG
     let shouldPreserve = positionsSimilar && sizesSimilar && targetInBounds
 
     if shouldPreserve {
-        log("📍 Window already properly positioned: current=\(NSStringFromRect(currentFrame)) target=\(NSStringFromRect(targetFrame))")
+        log("📍 Window already properly positioned: current=\(NSStringFromRect(currentFrame)) target=\(NSStringFromRect(targetFrame))", level: .verbose)
     }
 
     return shouldPreserve

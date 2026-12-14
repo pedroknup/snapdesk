@@ -1,7 +1,36 @@
 import Foundation
 import Silica
+import SwiftyBeaver
 
-func log(_ message: String) {
+/// Lowest level that reaches the transcript. `.info` unless the `logLevel` default is
+/// "verbose" or "debug" (`defaults write pedroknup.snapdesk logLevel verbose`, or
+/// launch with `-logLevel verbose`). It can't be raised above `.info`, so warnings and
+/// errors always get through.
+var minimumLogLevel: SwiftyBeaver.Level {
+    switch UserDefaults.standard.string(forKey: "logLevel")?.lowercased() {
+    case "verbose": return .verbose
+    case "debug": return .debug
+    default: return .info
+    }
+}
+
+func log(_ message: @autoclosure () -> String, level: SwiftyBeaver.Level = .info) {
+    guard level.rawValue >= minimumLogLevel.rawValue else { return }
+    let text = message()
+    writeToTranscript(text)
+
+    // Also send to DebugLogViewer if it exists
+    DebugLogViewer.shared.addLogEntry(text)
+}
+
+/// Logs to the file and stdout only. For DebugLogViewer itself, which can't use `log`:
+/// touching `DebugLogViewer.shared` during its own init would recurse.
+func logWithoutViewer(_ message: @autoclosure () -> String, level: SwiftyBeaver.Level = .info) {
+    guard level.rawValue >= minimumLogLevel.rawValue else { return }
+    writeToTranscript(message())
+}
+
+private func writeToTranscript(_ message: String) {
     let path = "/tmp/snapdesk.log"
     let entry = message + "\n"
     if let data = entry.data(using: .utf8) {
@@ -16,9 +45,6 @@ func log(_ message: String) {
         }
     }
     print(message)
-    
-    // Also send to DebugLogViewer if it exists
-    DebugLogViewer.shared.addLogEntry(message)
 }
 
 class WindowDebugTest {

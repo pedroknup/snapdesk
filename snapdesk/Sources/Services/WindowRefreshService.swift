@@ -18,7 +18,7 @@ class WindowRefreshService {
     // MARK: - Public API
 
     func refreshWindows(onVisualize: @escaping () -> Void) {
-        log("🔄 Refreshing windows...")
+        log("🔄 Refreshing windows...", level: .debug)
 
         guard var workspace = workspaceProvider?.workspace else { return }
 
@@ -81,7 +81,7 @@ class WindowRefreshService {
         }
 
         workspaceProvider?.workspace = workspace
-        log("✅ Window refresh complete. Processed \(processedWindowIDs.count) windows, preserving existing order")
+        log("✅ Window refresh complete. Processed \(processedWindowIDs.count) windows, preserving existing order", level: .debug)
     }
 
     // MARK: - Private Implementation

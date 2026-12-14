@@ -246,34 +246,34 @@ class AppLifecycleManager {
 
         // Skip if we already have an observer for this app
         guard applicationObservers[pid] == nil else {
-            log("🔍 Observer already exists for \(appName) (PID: \(pid))")
+            log("🔍 Observer already exists for \(appName) (PID: \(pid))", level: .verbose)
             return
         }
 
         // Stop retrying if the app went away or is explicitly unmanageable, so a
         // retry chain can't outlive the process it targets.
         guard !app.isTerminated else {
-            log("🛑 Aborting observer setup for \(appName) (PID: \(pid)) - app terminated")
+            log("🛑 Aborting observer setup for \(appName) (PID: \(pid)) - app terminated", level: .verbose)
             return
         }
 
         switch app.isManageable {
         case .unmanageable:
-            log("🛑 Aborting observer setup for \(appName) (PID: \(pid)) - app is unmanageable")
+            log("🛑 Aborting observer setup for \(appName) (PID: \(pid)) - app is unmanageable", level: .verbose)
             return
         case .undetermined:
             // Apps frequently haven't finished launching or switch their
             // activation policy to .regular a moment after the launch
             // notification fires. Aborting here would leave the app untracked
             // for its whole lifetime, so retry instead.
-            log("⏳ App \(appName) (PID: \(pid)) not manageable yet - will retry")
+            log("⏳ App \(appName) (PID: \(pid)) not manageable yet - will retry", level: .verbose)
             scheduleObserverRetry(for: app, attempt: attempt)
             return
         case .manageable:
             break
         }
 
-        log("🔧 Setting up observer for \(appName) (PID: \(pid)) [attempt \(attempt + 1)]")
+        log("🔧 Setting up observer for \(appName) (PID: \(pid)) [attempt \(attempt + 1)]", level: .verbose)
 
         // Create application element
         let appElement = AXUIElementCreateApplication(pid)
@@ -331,7 +331,7 @@ class AppLifecycleManager {
                 .defaultMode
             )
             applicationObservers[pid] = observer
-            log("✅ Observer registered successfully for \(appName) (PID: \(pid)) - \(successCount)/\(notifications.count) notifications")
+            log("✅ Observer registered successfully for \(appName) (PID: \(pid)) - \(successCount)/\(notifications.count) notifications", level: .verbose)
         } else {
             // Partial or total failure. This almost always means the app's
             // accessibility interface wasn't ready yet at launch time. Discard
@@ -384,17 +384,17 @@ class AppLifecycleManager {
         let app = pidResult == .success ? NSRunningApplication(processIdentifier: pid) : nil
         let appName = app?.localizedName ?? "Unknown"
 
-        log("🪟 Window created notification received for \(appName) - role: \(role ?? "nil"), subrole: \(subrole ?? "nil")")
+        log("🪟 Window created notification received for \(appName) - role: \(role ?? "nil"), subrole: \(subrole ?? "nil")", level: .verbose)
 
         guard role == (kAXWindowRole as String) else {
-            log("   ⏩ Filtered: role is not AXWindow")
+            log("   ⏩ Filtered: role is not AXWindow", level: .verbose)
             return
         }
 
         guard subrole != (kAXSystemDialogSubrole as String),
               subrole != (kAXFloatingWindowSubrole as String),
               subrole != "AXSheet" else {
-            log("   ⏩ Filtered: subrole is system dialog/floating/sheet")
+            log("   ⏩ Filtered: subrole is system dialog/floating/sheet", level: .verbose)
             return
         }
 
@@ -402,13 +402,13 @@ class AppLifecycleManager {
         guard pidResult == .success,
               let app = app,
               let bundleID = app.bundleIdentifier else {
-            log("   ⏩ Filtered: failed to get PID or bundle ID")
+            log("   ⏩ Filtered: failed to get PID or bundle ID", level: .verbose)
             return
         }
 
         // Skip SnapDesk's own windows immediately
         if bundleID == "com.pedroknup.snapdesk" {
-            log("   ⏩ Filtered: SnapDesk's own window")
+            log("   ⏩ Filtered: SnapDesk's own window", level: .verbose)
             return
         }
 
@@ -417,11 +417,11 @@ class AppLifecycleManager {
 
         // Check if this window should be managed before adding it
         guard axWindow.shouldBeManaged() else {
-            log("   ⏩ Filtered: shouldBeManaged() returned false, will retry after delay")
+            log("   ⏩ Filtered: shouldBeManaged() returned false, will retry after delay", level: .verbose)
 
             // Retry after a short delay - window might not be fully initialized yet
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                log("   🔄 Retrying shouldBeManaged() for \(appName)")
+                log("   🔄 Retrying shouldBeManaged() for \(appName)", level: .verbose)
                 if axWindow.shouldBeManaged() {
                     log("   ✅ Window now passes checks on retry, notifying delegate for \(appName)")
                     self?.delegate?.windowDidCreate(axWindow, for: app)
@@ -448,13 +448,13 @@ class AppLifecycleManager {
         guard pidResult == .success,
               let app = app,
               let bundleID = app.bundleIdentifier else {
-            log("   ⏩ Filtered: failed to get PID or bundle ID")
+            log("   ⏩ Filtered: failed to get PID or bundle ID", level: .verbose)
             return
         }
 
         // Skip SnapDesk's own windows
         if bundleID == "com.pedroknup.snapdesk" {
-            log("   ⏩ Filtered: SnapDesk's own window")
+            log("   ⏩ Filtered: SnapDesk's own window", level: .verbose)
             return
         }
 
@@ -463,11 +463,11 @@ class AppLifecycleManager {
 
         // Check if this window should be managed
         guard axWindow.shouldBeManaged() else {
-            log("   ⏩ Filtered: shouldBeManaged() returned false, will retry after delay")
+            log("   ⏩ Filtered: shouldBeManaged() returned false, will retry after delay", level: .verbose)
 
             // Retry after a short delay - window might not be fully restored yet
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                log("   🔄 Retrying shouldBeManaged() for deminiaturized window from \(appName)")
+                log("   🔄 Retrying shouldBeManaged() for deminiaturized window from \(appName)", level: .verbose)
                 if axWindow.shouldBeManaged() {
                     log("   ✅ Window now passes checks on retry, notifying delegate for \(appName)")
                     self?.delegate?.windowDidCreate(axWindow, for: app)
