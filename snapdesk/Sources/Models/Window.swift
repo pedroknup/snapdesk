@@ -258,29 +258,29 @@ extension AXWindow: WindowType {
         let windowPID = pid()
 
         guard isMovable() else {
-            log("   🚫 shouldBeManaged: not movable - '\(windowTitle)'")
+            log("   🚫 shouldBeManaged: not movable - '\(windowTitle)'", level: .verbose)
             return false
         }
 
         guard isResizable() else {
-            log("   🚫 shouldBeManaged: not resizable - '\(windowTitle)'")
+            log("   🚫 shouldBeManaged: not resizable - '\(windowTitle)'", level: .verbose)
             return false
         }
 
         guard let subrole = string(forKey: kAXSubroleAttribute as CFString), subrole == kAXStandardWindowSubrole as String else {
-            log("   🚫 shouldBeManaged: subrole not AXStandardWindow - '\(windowTitle)'")
+            log("   🚫 shouldBeManaged: subrole not AXStandardWindow - '\(windowTitle)'", level: .verbose)
             return false
         }
 
         // Additional filtering for proper manageable windows
         if isTemporaryWindow() {
-            log("   🚫 shouldBeManaged: isTemporaryWindow - '\(windowTitle)'")
+            log("   🚫 shouldBeManaged: isTemporaryWindow - '\(windowTitle)'", level: .verbose)
             return false
         }
 
         if isTooSmallToBeUseful() {
             let frame = self.frame()
-            log("   🚫 shouldBeManaged: too small (\(frame.width)x\(frame.height)) - '\(windowTitle)'")
+            log("   🚫 shouldBeManaged: too small (\(frame.width)x\(frame.height)) - '\(windowTitle)'", level: .verbose)
             return false
         }
 
@@ -299,15 +299,15 @@ extension AXWindow: WindowType {
             }
 
             if hasAppShortcut {
-                log("📝 Managing window: '\(windowTitle)' from \(bundleID)")
+                log("📝 Managing window: '\(windowTitle)' from \(bundleID)", level: .verbose)
             } else {
-                log("   🚫 shouldBeManaged: no shortcut configured for '\(bundleID)' - '\(windowTitle)'")
+                log("   🚫 shouldBeManaged: no shortcut configured for '\(bundleID)' - '\(windowTitle)'", level: .verbose)
             }
 
             return hasAppShortcut
         }
 
-        log("   🚫 shouldBeManaged: failed to get app/bundleID - '\(windowTitle)'")
+        log("   🚫 shouldBeManaged: failed to get app/bundleID - '\(windowTitle)'", level: .verbose)
         return false
     }
     

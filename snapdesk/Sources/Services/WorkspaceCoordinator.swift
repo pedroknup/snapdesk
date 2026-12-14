@@ -76,23 +76,23 @@ class WorkspaceCoordinator: WindowManaging, WorkspaceProvider {
             }
         }
 
-        print("Workspace initialized with \(ws.screens.count) screens and \(discovered.count) windows")
+        log("Workspace initialized with \(ws.screens.count) screens and \(discovered.count) windows")
 
         for screenWS in ws.screens {
             let frame = screenWS.screen.frame()
-            print("\n🖥️  Screen \(screenWS.screen.screenID() ?? "?") frame=\(NSStringFromRect(frame))")
+            log("\n🖥️  Screen \(screenWS.screen.screenID() ?? "?") frame=\(NSStringFromRect(frame))", level: .debug)
 
             for (setIndex, set) in screenWS.windowSets.enumerated() {
                 let windowCount = set.windows.count
-                print("   ▾ WindowSet \(setIndex) [layout=\(set.layout)] — \(windowCount) window(s)")
+                log("   ▾ WindowSet \(setIndex) [layout=\(set.layout)] — \(windowCount) window(s)", level: .debug)
 
                 if set.windows.isEmpty {
-                    print("      (no windows)")
+                    log("      (no windows)", level: .debug)
                 } else {
                     for (wIndex, w) in set.windows.enumerated() {
                         let title = w.title() ?? "<untitled>"
                         let rect  = NSStringFromRect(w.frame())
-                        print("      [\(wIndex)] PID \(w.pid()) — \"\(title)\" frame=\(rect)")
+                        log("      [\(wIndex)] PID \(w.pid()) — \"\(title)\" frame=\(rect)", level: .debug)
                     }
                 }
             }

@@ -355,7 +355,7 @@ class LayoutManager {
         }
         
         // Log the current state before expanding
-        log("📊 Current WindowSet has \(currentWindowSet.windows.count) windows, layout: \(currentWindowSet.layout), screenID: \(currentWindowSet.screenID ?? "nil")")
+        log("📊 Current WindowSet has \(currentWindowSet.windows.count) windows, layout: \(currentWindowSet.layout), screenID: \(currentWindowSet.screenID ?? "nil")", level: .debug)
         
         // Expand all windows in the updated WindowSet according to its layout
         log("🔧 Calling expandWindows() to reposition all windows...")
