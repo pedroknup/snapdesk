@@ -16,6 +16,11 @@ enum FloatingPosition {
 class NotificationService {
     private static var state: NotificationState { NotificationState.shared }
 
+    private static let minimumLoadingDuration: TimeInterval = 0.5
+    @MainActor private static var loadingWindow: NSWindow?
+    @MainActor private static var loadingShownAt = Date.distantPast
+    @MainActor private static var activeLoadCount = 0
+
     static func showFloatingWindow(text: String, position: FloatingPosition = .center, duration: TimeInterval = 2.0, fontSize: CGFloat = 16) {
         showFloatingWindow(attributedText: NSAttributedString(string: text), position: position, duration: duration, fontSize: fontSize)
     }
@@ -26,16 +31,7 @@ class NotificationService {
 
     static func showFloatingWindow(attributedText: NSAttributedString, images: [(NSImage, String)] = [], position: FloatingPosition = .center, duration: TimeInterval = 2.0, fontSize: CGFloat = 16) {
         let settingsDuration = UserDefaults.standard.object(forKey: "notificationDuration") as? Double ?? duration
-        let settingsPosition = UserDefaults.standard.string(forKey: "notificationPosition") ?? "center"
-
-        let actualPosition: FloatingPosition
-        switch settingsPosition {
-        case "topLeft": actualPosition = .topLeft
-        case "topRight": actualPosition = .topRight
-        case "bottomLeft": actualPosition = .bottomLeft
-        case "bottomRight": actualPosition = .bottomRight
-        default: actualPosition = .center
-        }
+        let actualPosition = configuredPosition()
 
         if let activePopup = state.activePopupWindow, activePopup.isVisible {
             reuseActivePopup(window: activePopup, attributedText: attributedText, images: images, position: actualPosition, fontSize: fontSize, duration: settingsDuration)
@@ -84,6 +80,51 @@ class NotificationService {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             showFloatingWindow(text: "Third Window", position: .bottomLeft, duration: 3.0)
+        }
+    }
+
+    // MARK: - Loading HUD
+
+    /// Shows the loading HUD until a matching `hideLoadingHUD()`. Overlapping loads share one HUD.
+    @MainActor
+    static func showLoadingHUD() {
+        activeLoadCount += 1
+        guard loadingWindow == nil else { return }
+
+        let window = NotificationWindowFactory.createLoadingWindow(text: "Snapdesk — getting ready…", position: configuredPosition())
+        window.level = .floating
+        // Never key or main, so the user's focused window keeps focus.
+        window.orderFrontRegardless()
+        // Startup blocks the main thread right after this, so push the HUD to the screen now.
+        window.displayIfNeeded()
+        CATransaction.flush()
+
+        loadingWindow = window
+        loadingShownAt = Date()
+    }
+
+    /// Returns once this load no longer needs the HUD.
+    @MainActor
+    static func hideLoadingHUD() async {
+        // A config reload takes milliseconds; without a minimum the HUD would only flicker.
+        let remaining = minimumLoadingDuration - Date().timeIntervalSince(loadingShownAt)
+        if remaining > 0 {
+            try? await Task.sleep(for: .seconds(remaining))
+        }
+
+        activeLoadCount -= 1
+        guard activeLoadCount == 0, let window = loadingWindow else { return }
+        loadingWindow = nil
+        hideWindow(window)
+    }
+
+    private static func configuredPosition() -> FloatingPosition {
+        switch UserDefaults.standard.string(forKey: "notificationPosition") {
+        case "topLeft": return .topLeft
+        case "topRight": return .topRight
+        case "bottomLeft": return .bottomLeft
+        case "bottomRight": return .bottomRight
+        default: return .center
         }
     }
 
