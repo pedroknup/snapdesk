@@ -471,8 +471,10 @@ class HotkeyManager: NSObject, HotKeyRegistrar {
         hotKeys.removeAll()
 
         // Reload general shortcuts
-        Task {
+        Task { @MainActor in
+            NotificationService.showLoadingHUD()
             await setUpWithWindowController(windowManager)
+            await NotificationService.hideLoadingHUD()
         }
     }
 }

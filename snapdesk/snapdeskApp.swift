@@ -45,14 +45,19 @@ class SnapdeskApp: NSObject, NSApplicationDelegate {
             exit(1)
         }
 
+        NotificationService.showLoadingHUD()
+
         windowManager = WorkspaceCoordinator()
 
         // Initialize HotkeyManager
         hotkeyManager = HotkeyManager(windowManager: windowManager)
 
         // Set up hotkeys using the protocol-based pattern
-        Task {
+        Task { @MainActor in
             await hotkeyManager.setUpWithWindowController(windowManager)
+            log("Snapdesk is listening for hotkeys")
+            await NotificationService.hideLoadingHUD()
+            NotificationService.showFloatingWindow(text: "Snapdesk loaded", position: .center, duration: 3.0)
         }
         
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -70,10 +75,6 @@ class SnapdeskApp: NSObject, NSApplicationDelegate {
         )
 
         setupStatusItem()
-
-        log("Snapdesk is listening for hotkeys")
-
-        NotificationService.showFloatingWindow(text: "Snapdesk loaded", position: .center, duration: 3.0)
 
         _ = DebugLogViewer.shared
         log("Debug log viewer initialized")

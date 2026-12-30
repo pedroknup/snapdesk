@@ -72,6 +72,47 @@ enum NotificationWindowFactory {
         return window
     }
 
+    static func createLoadingWindow(text: String, position: FloatingPosition) -> NSWindow {
+        let padding: CGFloat = 24
+        let spinnerSize: CGFloat = 20
+        let spacing: CGFloat = 14
+
+        let label = NSTextField(labelWithString: text)
+        label.font = .monospacedSystemFont(ofSize: 16, weight: .medium)
+        label.textColor = .white
+        label.sizeToFit()
+
+        let windowSize = NSSize(
+            width: ceil(padding * 2 + spinnerSize + spacing + label.frame.width),
+            height: ceil(padding * 2 + max(spinnerSize, label.frame.height))
+        )
+        let origin = NotificationPositionCalculator.calculateWindowOrigin(position: position, windowSize: windowSize)
+
+        let window = NSWindow(
+            contentRect: NSRect(origin: origin, size: windowSize),
+            styleMask: .borderless,
+            backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.backgroundColor = .clear
+        window.isOpaque = false
+        window.hasShadow = true
+        window.ignoresMouseEvents = true
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary]
+
+        let spinner = NotificationContentRenderer.createSpinnerView(size: spinnerSize)
+        spinner.setFrameOrigin(NSPoint(x: padding, y: (windowSize.height - spinnerSize) / 2))
+        label.setFrameOrigin(NSPoint(x: padding + spinnerSize + spacing, y: (windowSize.height - label.frame.height) / 2))
+
+        let backgroundView = createBackgroundView(size: windowSize)
+        backgroundView.addSubview(spinner)
+        backgroundView.addSubview(label)
+        window.contentView = backgroundView
+
+        return window
+    }
+
     private static func createWindowWithImages(attributedText: NSAttributedString, images: [(NSImage, String)], position: FloatingPosition, fontSize: CGFloat) -> NSWindow {
         let maxWidth = NSScreen.main?.visibleFrame.width ?? 1920 * 0.6
         let maxHeight = NSScreen.main?.visibleFrame.height ?? 1080 * 0.8
